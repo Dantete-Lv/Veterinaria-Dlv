@@ -1,4 +1,3 @@
-
 package com.patitas.mascota.adapter.in.web;
 
 import com.patitas.mascota.adapter.in.web.dto.MascotaMapper;
