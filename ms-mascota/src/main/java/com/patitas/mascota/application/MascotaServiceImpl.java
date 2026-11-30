@@ -1,9 +1,12 @@
+
 package com.patitas.mascota.application;
 
 import com.patitas.mascota.domain.exception.MascotaNotFoundException;
+import com.patitas.mascota.domain.exception.DuenioNoEncontradoException;
 import com.patitas.mascota.domain.model.Mascota;
 import com.patitas.mascota.domain.port.in.MascotaService;
 import com.patitas.mascota.domain.port.out.MascotaRepositoryPort;
+import com.patitas.mascota.domain.port.out.DuenioServicePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +18,7 @@ import java.util.List;
 public class MascotaServiceImpl implements MascotaService {
 
     private final MascotaRepositoryPort mascotaRepository;
+    private final DuenioServicePort duenioService;
 
     @Override
     public List<Mascota> listarTodos() {
@@ -35,9 +39,16 @@ public class MascotaServiceImpl implements MascotaService {
         return mascotaRepository.buscarPorDuenioId(duenioId);
     }
 
+    private void validarDuenio(Long duenioId) {
+        if (!duenioService.existePorId(duenioId)) {
+            throw new DuenioNoEncontradoException(duenioId);
+        }
+    }
+
     @Override
     @Transactional
     public Mascota registrar(Mascota mascota) {
+        validarDuenio(mascota.getDuenioId());
         return mascotaRepository.guardar(mascota);
     }
 
@@ -45,11 +56,15 @@ public class MascotaServiceImpl implements MascotaService {
     @Transactional
     public Mascota actualizar(Long id, Mascota mascota) {
         Mascota existente = buscarPorId(id);
+
+        validarDuenio(mascota.getDuenioId());
+
         existente.setNombre(mascota.getNombre());
         existente.setEspecie(mascota.getEspecie());
         existente.setRaza(mascota.getRaza());
         existente.setFechaNacimiento(mascota.getFechaNacimiento());
         existente.setDuenioId(mascota.getDuenioId());
+
         return mascotaRepository.guardar(existente);
     }
 

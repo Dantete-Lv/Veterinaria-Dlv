@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import com.patitas.mascota.domain.exception.DuenioNoEncontradoException;
+import feign.FeignException;
 
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
@@ -33,5 +35,15 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ErrorResponse> construir(HttpStatus status, String mensaje, HttpServletRequest request) {
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(), status.value(), status.getReasonPhrase(), mensaje, request.getRequestURI());
         return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(DuenioNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> manejarDuenioNoEncontrado(DuenioNoEncontradoException ex, HttpServletRequest request) {
+        return construir(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<ErrorResponse> manejarErrorFeign(FeignException ex, HttpServletRequest request) {
+        return construir(HttpStatus.SERVICE_UNAVAILABLE, "No se pudo consultar el servicio de dueños", request);
     }
 }
